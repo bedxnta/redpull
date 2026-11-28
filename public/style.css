@@ -1,0 +1,85 @@
+/* Fixed ambient background layers (never attached to scrolling containers) */
+.bg-grid-pattern {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.bg-spotlight {
+  background: radial-gradient(
+    680px circle at 78% 12%,
+    rgba(16, 185, 129, 0.08),
+    transparent 65%
+  );
+}
+
+/* Shimmer primary CTA */
+.shimmer-btn {
+  overflow: hidden;
+}
+
+.shimmer-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.28),
+    transparent
+  );
+  transition: transform 0.6s ease;
+}
+
+.shimmer-btn:hover::after {
+  transform: translateX(100%);
+}
+
+/* Active tab styling */
+.tab.active {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* Staggered card entrance (transform + opacity only) */
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.card-enter {
+  animation: cardEnter 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--index, 0) * 25ms);
+}
+
+/* Skeleton shimmer */
+@keyframes skeletonPulse {
+  0%, 100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.skeleton-block {
+  animation: skeletonPulse 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-enter,
+  .skeleton-block,
+  .shimmer-btn::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

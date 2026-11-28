@@ -1,0 +1,14 @@
+{
+  "name": "repull",
+  "version": "1.0.0",
+  "description": "Fast Reddit user posts and comments puller",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "cli": "node src/cli.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
