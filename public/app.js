@@ -11,6 +11,20 @@ const clearRecentBtn = document.getElementById('clear-recent-btn');
 const themeToggleBtn = document.getElementById('theme-toggle');
 const statusBar = document.getElementById('status-bar');
 const metricsGrid = document.getElementById('metrics-grid');
+const intelligenceGrid = document.getElementById('intelligence-grid');
+const cadencePeakSummary = document.getElementById('cadence-peak-summary');
+const viewHourlyBtn = document.getElementById('view-hourly-btn');
+const viewDailyBtn = document.getElementById('view-daily-btn');
+const timelineChartWrap = document.getElementById('timeline-chart-wrap');
+const timelineLabels = document.getElementById('timeline-labels');
+const sentimentBadge = document.getElementById('sentiment-badge');
+const sentimentPos = document.getElementById('sentiment-pos');
+const sentimentNeu = document.getElementById('sentiment-neu');
+const sentimentNeg = document.getElementById('sentiment-neg');
+const sentimentPosVal = document.getElementById('sentiment-pos-val');
+const sentimentNeuVal = document.getElementById('sentiment-neu-val');
+const sentimentNegVal = document.getElementById('sentiment-neg-val');
+const keywordCloud = document.getElementById('keyword-cloud');
 const controls = document.getElementById('controls');
 const resultsEl = document.getElementById('results');
 
@@ -34,7 +48,47 @@ const state = {
   tab: 'all',
   sources: {},
   expandedIds: new Set(),
+  cadenceView: 'hourly', // 'hourly' | 'daily'
 };
+
+const STOP_WORDS = new Set([
+  'a', 'about', 'above', 'after', 'again', 'against', 'all', 'am', 'an', 'and', 'any', 'are', 'aren',
+  'arent', 'as', 'at', 'be', 'because', 'been', 'before', 'being', 'below', 'between', 'both', 'but',
+  'by', 'can', 'cannot', 'could', 'couldn', 'did', 'didn', 'do', 'does', 'doesn', 'doing', 'don',
+  'dont', 'down', 'during', 'each', 'few', 'for', 'from', 'further', 'had', 'hadn', 'has', 'hasn',
+  'have', 'haven', 'having', 'he', 'her', 'here', 'hers', 'herself', 'him', 'himself', 'his', 'how',
+  'i', 'if', 'in', 'into', 'is', 'isn', 'isnt', 'it', 'its', 'itself', 'let', 'me', 'more', 'most',
+  'my', 'myself', 'no', 'nor', 'not', 'of', 'off', 'on', 'once', 'only', 'or', 'other', 'ought',
+  'our', 'ours', 'ourselves', 'out', 'over', 'own', 'same', 'she', 'should', 'shouldn', 'so', 'some',
+  'such', 'than', 'that', 'the', 'their', 'theirs', 'them', 'themselves', 'then', 'there', 'these',
+  'they', 'this', 'those', 'through', 'to', 'too', 'under', 'until', 'up', 'very', 'was', 'wasn',
+  'we', 'were', 'weren', 'what', 'when', 'where', 'which', 'while', 'who', 'whom', 'why', 'with',
+  'would', 'wouldn', 'you', 'your', 'yours', 'yourself', 'yourselves', 'http', 'https', 'com', 'reddit',
+  'www', 'amp', 'just', 'like', 'get', 'also', 'really', 'even', 'one', 'much', 'know', 'think',
+  'make', 'see', 'look', 'back', 'time', 'people', 'right', 'well', 'still', 'want', 'going', 'got',
+  'way', 'say', 'says', 'said', 'will', 'good', 'need', 'something', 'thing', 'things', 'post', 'comment',
+  'sub', 'subreddit', 'sure', 'take', 'come', 'could', 'actually', 'first', 'new', 'any', 'many'
+]);
+
+const POSITIVE_LEXICON = new Set([
+  'agree', 'agreed', 'amazing', 'appreciate', 'appreciated', 'awesome', 'beautiful', 'best', 'better',
+  'brilliant', 'clean', 'congrats', 'congratulations', 'cool', 'delight', 'delighted', 'enjoy',
+  'enjoyed', 'excellent', 'excited', 'fantastic', 'fast', 'favorite', 'fine', 'glad', 'good', 'great',
+  'happy', 'helpful', 'honest', 'hope', 'improvement', 'improved', 'impressive', 'kind', 'love',
+  'loved', 'loving', 'nice', 'perfect', 'perfectly', 'pleased', 'positive', 'proud', 'recommend',
+  'respect', 'smart', 'solid', 'super', 'sweet', 'thank', 'thanks', 'useful', 'welcome', 'wonderful'
+]);
+
+const NEGATIVE_LEXICON = new Set([
+  'annoy', 'annoyed', 'annoying', 'awful', 'bad', 'ban', 'banned', 'blame', 'boring', 'break',
+  'broken', 'bug', 'bugs', 'bullshit', 'complain', 'complaint', 'corrupt', 'crazy', 'cringe',
+  'damage', 'dead', 'disaster', 'dislike', 'dumb', 'error', 'fail', 'failed', 'failure', 'fake',
+  'false', 'fault', 'garbage', 'hate', 'hated', 'horrible', 'idiot', 'ignore', 'illegal', 'issue',
+  'issues', 'kill', 'lazy', 'lie', 'lies', 'liar', 'lose', 'lost', 'mess', 'miss', 'nonsense',
+  'pain', 'pathetic', 'poor', 'problem', 'problems', 'ruin', 'ruined', 'sad', 'scam', 'shame',
+  'shit', 'sick', 'silly', 'slow', 'stupid', 'suck', 'sucks', 'terrible', 'toxic', 'trash',
+  'ugly', 'unfortunately', 'upset', 'useless', 'waste', 'weird', 'worse', 'worst', 'wrong'
+]);
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -142,6 +196,7 @@ function renderBanner(type, message) {
 
 function renderSkeletons() {
   metricsGrid.classList.remove('hidden');
+  intelligenceGrid.classList.remove('hidden');
   document.getElementById('metric-user').textContent = 'Loading...';
   document.getElementById('metric-karma').textContent = 'Fetching profile...';
   document.getElementById('metric-posts').textContent = '—';
@@ -155,6 +210,28 @@ function renderSkeletons() {
     <div class="h-3 w-full rounded bg-white/5 skeleton-block"></div>
     <div class="h-3 w-4/5 rounded bg-white/5 skeleton-block"></div>
     <div class="h-3 w-3/5 rounded bg-white/5 skeleton-block"></div>
+  `;
+
+  cadencePeakSummary.textContent = 'Analyzing timestamps...';
+  timelineChartWrap.innerHTML = `
+    <div class="w-full h-full flex items-end gap-1.5 px-1 pt-2">
+      ${Array.from({ length: 16 }).map(() => '<div class="flex-1 rounded-t-xs bg-zinc-200 dark:bg-white/5 skeleton-block" style="height: 40%"></div>').join('')}
+    </div>
+  `;
+
+  sentimentBadge.textContent = 'Analyzing...';
+  sentimentBadge.className = 'px-2 py-0.5 rounded-md font-mono text-[11px] bg-zinc-200 dark:bg-zinc-800 text-zinc-500';
+  sentimentPos.style.width = '33%';
+  sentimentNeu.style.width = '34%';
+  sentimentNeg.style.width = '33%';
+  sentimentPosVal.textContent = '— Constructive';
+  sentimentNeuVal.textContent = '— Neutral';
+  sentimentNegVal.textContent = '— Critical';
+
+  keywordCloud.innerHTML = `
+    <div class="h-6 w-16 rounded-lg bg-zinc-200 dark:bg-white/5 skeleton-block"></div>
+    <div class="h-6 w-20 rounded-lg bg-zinc-200 dark:bg-white/5 skeleton-block"></div>
+    <div class="h-6 w-14 rounded-lg bg-zinc-200 dark:bg-white/5 skeleton-block"></div>
   `;
 
   resultsEl.innerHTML = Array.from({ length: 5 }).map(() => `
@@ -242,6 +319,238 @@ function updateMetricsAndSubreddits(elapsedMs, cached, profile) {
   if (subs.has(currentSub)) {
     subredditSelect.value = currentSub;
   }
+
+  intelligenceGrid.classList.remove('hidden');
+  renderCadenceChart(all);
+  renderSentimentAnalysis(all);
+  renderKeywordCloud(all);
+}
+
+function renderCadenceChart(items) {
+  if (!items || !items.length) {
+    cadencePeakSummary.textContent = 'No timestamp data';
+    timelineChartWrap.innerHTML = '<div class="w-full text-center py-6 text-xs font-mono text-zinc-500">No activity timestamps available</div>';
+    return;
+  }
+
+  const isHourly = state.cadenceView === 'hourly';
+
+  if (isHourly) {
+    const hourlyCounts = new Array(24).fill(0);
+    for (const item of items) {
+      if (item.created_utc) {
+        const d = new Date(item.created_utc * 1000);
+        hourlyCounts[d.getUTCHours()]++;
+      }
+    }
+
+    let maxCount = 0;
+    let peakHour = 0;
+    for (let h = 0; h < 24; h++) {
+      if (hourlyCounts[h] > maxCount) {
+        maxCount = hourlyCounts[h];
+        peakHour = h;
+      }
+    }
+
+    if (maxCount > 0) {
+      const nextHour = (peakHour + 1) % 24;
+      const fmtH = String(peakHour).padStart(2, '0');
+      const fmtNext = String(nextHour).padStart(2, '0');
+      cadencePeakSummary.textContent = `Peak Cadence: ${fmtH}:00–${fmtNext}:00 UTC (${maxCount} items)`;
+    } else {
+      cadencePeakSummary.textContent = 'Cadence: Evenly distributed';
+    }
+
+    timelineLabels.innerHTML = `
+      <span>00:00</span>
+      <span>06:00</span>
+      <span>12:00</span>
+      <span>18:00</span>
+      <span>23:00 UTC</span>
+    `;
+
+    timelineChartWrap.innerHTML = `
+      <div class="w-full h-full flex items-end gap-1 px-1 pt-2">
+        ${hourlyCounts.map((count, h) => {
+          const ratio = maxCount > 0 ? count / maxCount : 0;
+          const heightPct = Math.max(Math.round(ratio * 100), count > 0 ? 8 : 2);
+          const isPeak = count === maxCount && count > 0;
+          const barColor = isPeak
+            ? 'bg-rose-500 dark:bg-rose-500'
+            : count > 0
+            ? 'bg-rose-500/60 hover:bg-rose-500 dark:bg-rose-500/40 dark:hover:bg-rose-500/70'
+            : 'bg-zinc-200 dark:bg-white/5';
+          const title = `${String(h).padStart(2, '0')}:00 UTC — ${count} items (${items.length ? Math.round((count / items.length) * 100) : 0}%)`;
+          return `
+            <div class="cadence-bar-col flex-1 h-full flex items-end group relative cursor-pointer" title="${title}">
+              <div class="w-full rounded-t-xs ${barColor} transition-all duration-300" style="height: ${heightPct}%"></div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  } else {
+    // Day of week
+    const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const dailyCounts = new Array(7).fill(0);
+    for (const item of items) {
+      if (item.created_utc) {
+        const d = new Date(item.created_utc * 1000);
+        dailyCounts[d.getUTCDay()]++;
+      }
+    }
+
+    let maxCount = 0;
+    let peakDay = 0;
+    for (let d = 0; d < 7; d++) {
+      if (dailyCounts[d] > maxCount) {
+        maxCount = dailyCounts[d];
+        peakDay = d;
+      }
+    }
+
+    cadencePeakSummary.textContent = maxCount > 0
+      ? `Peak Day: ${DAYS[peakDay]} (${maxCount} items)`
+      : 'Cadence: Evenly distributed';
+
+    timelineLabels.innerHTML = DAYS.map((day) => `<span>${day}</span>`).join('');
+
+    timelineChartWrap.innerHTML = `
+      <div class="w-full h-full flex items-end gap-3 px-2 pt-2">
+        ${dailyCounts.map((count, d) => {
+          const ratio = maxCount > 0 ? count / maxCount : 0;
+          const heightPct = Math.max(Math.round(ratio * 100), count > 0 ? 8 : 2);
+          const isPeak = count === maxCount && count > 0;
+          const barColor = isPeak
+            ? 'bg-rose-500 dark:bg-rose-500'
+            : count > 0
+            ? 'bg-rose-500/60 hover:bg-rose-500 dark:bg-rose-500/40 dark:hover:bg-rose-500/70'
+            : 'bg-zinc-200 dark:bg-white/5';
+          const title = `${DAYS[d]} — ${count} items (${items.length ? Math.round((count / items.length) * 100) : 0}%)`;
+          return `
+            <div class="cadence-bar-col flex-1 h-full flex items-end group relative cursor-pointer" title="${title}">
+              <div class="w-full rounded-t-sm ${barColor} transition-all duration-300" style="height: ${heightPct}%"></div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+}
+
+function renderSentimentAnalysis(items) {
+  if (!items || !items.length) {
+    sentimentBadge.textContent = 'Neutral';
+    sentimentPos.style.width = '33%';
+    sentimentNeu.style.width = '34%';
+    sentimentNeg.style.width = '33%';
+    sentimentPosVal.textContent = '0% Constructive';
+    sentimentNeuVal.textContent = '100% Neutral';
+    sentimentNegVal.textContent = '0% Critical';
+    return;
+  }
+
+  let posPoints = 0;
+  let negPoints = 0;
+  let neuPoints = 0;
+
+  for (const item of items) {
+    const text = `${item.title || ''} ${item.body || ''}`.toLowerCase();
+    const tokens = text.match(/\b[a-z]{3,}\b/g) || [];
+    let itemPos = 0;
+    let itemNeg = 0;
+
+    for (const token of tokens) {
+      if (POSITIVE_LEXICON.has(token)) itemPos++;
+      else if (NEGATIVE_LEXICON.has(token)) itemNeg++;
+    }
+
+    const score = Number(item.score) || 0;
+    if (score < 0) itemNeg += 2;
+    else if (score > 15) itemPos += 1;
+
+    if (itemPos > itemNeg) {
+      posPoints++;
+    } else if (itemNeg > itemPos) {
+      negPoints++;
+    } else {
+      neuPoints++;
+    }
+  }
+
+  const total = Math.max(posPoints + neuPoints + negPoints, 1);
+  const posPct = Math.round((posPoints / total) * 100);
+  const negPct = Math.round((negPoints / total) * 100);
+  const neuPct = Math.max(0, 100 - posPct - negPct);
+
+  sentimentPos.style.width = `${posPct}%`;
+  sentimentNeu.style.width = `${neuPct}%`;
+  sentimentNeg.style.width = `${negPct}%`;
+
+  sentimentPosVal.textContent = `${posPct}% Constructive`;
+  sentimentNeuVal.textContent = `${neuPct}% Neutral`;
+  sentimentNegVal.textContent = `${negPct}% Critical`;
+
+  if (posPct >= 50) {
+    sentimentBadge.textContent = 'Constructive Tone';
+    sentimentBadge.className = 'px-2 py-0.5 rounded-md font-mono text-[11px] bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300';
+  } else if (negPct >= 35) {
+    sentimentBadge.textContent = 'Debative / Critical';
+    sentimentBadge.className = 'px-2 py-0.5 rounded-md font-mono text-[11px] bg-rose-500/10 border border-rose-500/25 text-rose-700 dark:text-rose-300';
+  } else {
+    sentimentBadge.textContent = 'Balanced & Factual';
+    sentimentBadge.className = 'px-2 py-0.5 rounded-md font-mono text-[11px] bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-white/10 text-zinc-700 dark:text-zinc-300';
+  }
+}
+
+function renderKeywordCloud(items) {
+  if (!items || !items.length) {
+    keywordCloud.innerHTML = '<span class="text-xs font-mono text-zinc-500">No keyword data</span>';
+    return;
+  }
+
+  const freq = new Map();
+  for (const item of items) {
+    const text = `${item.title || ''} ${item.body || ''}`.toLowerCase();
+    const tokens = text.match(/\b[a-z]{3,20}\b/g) || [];
+    for (const token of tokens) {
+      if (!STOP_WORDS.has(token)) {
+        freq.set(token, (freq.get(token) || 0) + 1);
+      }
+    }
+  }
+
+  const sorted = [...freq.entries()]
+    .filter(([_, count]) => count >= 2)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 10);
+
+  if (!sorted.length) {
+    keywordCloud.innerHTML = '<span class="text-xs font-mono text-zinc-500">Few repeated keywords</span>';
+    return;
+  }
+
+  keywordCloud.innerHTML = sorted.map(([word, count]) => `
+    <button
+      type="button"
+      data-keyword="${escapeHtml(word)}"
+      title="Filter by '${escapeHtml(word)}'"
+      class="keyword-pill px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-white/5 hover:bg-rose-500/10 dark:hover:bg-rose-500/20 border border-zinc-200 dark:border-white/10 hover:border-rose-500/40 text-xs font-mono text-zinc-700 dark:text-zinc-300 hover:text-rose-600 dark:hover:text-rose-300 flex items-center gap-1.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/60"
+    >
+      <span>${escapeHtml(word)}</span>
+      <span class="text-[10px] text-zinc-400 dark:text-zinc-500 font-normal">(${count})</span>
+    </button>
+  `).join('');
+
+  keywordCloud.querySelectorAll('.keyword-pill').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const kw = btn.dataset.keyword;
+      filterInput.value = kw;
+      render();
+      controls.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
 }
 
 function getFilteredItems() {
@@ -437,6 +746,8 @@ async function fetchBatch({ append = false } = {}) {
   } catch (err) {
     renderBanner('error', err.message);
     if (!append) {
+      metricsGrid.classList.add('hidden');
+      intelligenceGrid.classList.add('hidden');
       resultsEl.innerHTML = `
         <div class="bg-white/90 dark:bg-zinc-900/40 border border-zinc-200 dark:border-white/10 rounded-2xl p-8 text-left">
           <p class="font-display text-base font-semibold text-zinc-900 dark:text-white">Unable to load activity</p>
@@ -457,6 +768,24 @@ form.addEventListener('submit', (e) => {
 });
 
 loadMoreBtn.addEventListener('click', () => fetchBatch({ append: true }));
+
+viewHourlyBtn?.addEventListener('click', () => {
+  state.cadenceView = 'hourly';
+  viewHourlyBtn.classList.add('bg-white', 'dark:bg-zinc-700', 'text-zinc-900', 'dark:text-white', 'shadow-xs', 'font-medium');
+  viewHourlyBtn.classList.remove('text-zinc-500', 'dark:text-zinc-400');
+  viewDailyBtn.classList.remove('bg-white', 'dark:bg-zinc-700', 'text-zinc-900', 'dark:text-white', 'shadow-xs', 'font-medium');
+  viewDailyBtn.classList.add('text-zinc-500', 'dark:text-zinc-400');
+  renderCadenceChart([...state.posts, ...state.comments]);
+});
+
+viewDailyBtn?.addEventListener('click', () => {
+  state.cadenceView = 'daily';
+  viewDailyBtn.classList.add('bg-white', 'dark:bg-zinc-700', 'text-zinc-900', 'dark:text-white', 'shadow-xs', 'font-medium');
+  viewDailyBtn.classList.remove('text-zinc-500', 'dark:text-zinc-400');
+  viewHourlyBtn.classList.remove('bg-white', 'dark:bg-zinc-700', 'text-zinc-900', 'dark:text-white', 'shadow-xs', 'font-medium');
+  viewHourlyBtn.classList.add('text-zinc-500', 'dark:text-zinc-400');
+  renderCadenceChart([...state.posts, ...state.comments]);
+});
 
 document.querySelectorAll('.sample-btn').forEach((btn) => {
   btn.addEventListener('click', () => {

@@ -249,6 +249,77 @@
       </div>
     </section>
 
+    <!-- Activity, Tone & Keyword Intelligence Grid -->
+    <section id="intelligence-grid" class="hidden mt-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Left: Activity Timeline & Cadence (7 cols) -->
+      <div class="lg:col-span-7 bg-white/90 dark:bg-zinc-900/50 backdrop-blur-sm border border-zinc-200 dark:border-white/10 shadow-sm dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] rounded-2xl p-5 flex flex-col justify-between gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-mono uppercase tracking-wider text-zinc-500">Activity Cadence</p>
+            <p id="cadence-peak-summary" class="mt-0.5 font-display text-base font-bold text-zinc-900 dark:text-white">&mdash;</p>
+          </div>
+          <div class="inline-flex p-0.5 rounded-lg bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-white/10 text-[11px] font-mono" role="group" aria-label="Cadence view">
+            <button id="view-hourly-btn" type="button" class="px-2.5 py-1 rounded-md bg-white dark:bg-zinc-700 text-zinc-900 dark:text-white shadow-xs font-medium transition-colors">
+              Hourly (24h)
+            </button>
+            <button id="view-daily-btn" type="button" class="px-2.5 py-1 rounded-md text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors">
+              Day of Week
+            </button>
+          </div>
+        </div>
+
+        <!-- SVG Heatmap / Histogram Container -->
+        <div class="w-full">
+          <div id="timeline-chart-wrap" class="w-full h-32 flex items-end">
+            <!-- Dynamically populated SVG or bar strips -->
+          </div>
+          <div id="timeline-labels" class="flex justify-between items-center text-[10px] font-mono text-zinc-400 dark:text-zinc-500 mt-2 px-1">
+            <span>00:00</span>
+            <span>06:00</span>
+            <span>12:00</span>
+            <span>18:00</span>
+            <span>23:00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Tone Sentiment & Keyword Cloud (5 cols) -->
+      <div class="lg:col-span-5 bg-white/90 dark:bg-zinc-900/50 backdrop-blur-sm border border-zinc-200 dark:border-white/10 shadow-sm dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] rounded-2xl p-5 flex flex-col justify-between gap-4">
+        <!-- Tone Sentiment Section -->
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <p class="text-xs font-mono uppercase tracking-wider text-zinc-500">Tone Analysis</p>
+            <span id="sentiment-badge" class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-300">
+              Analyzing...
+            </span>
+          </div>
+
+          <!-- Multi-segment ratio bar -->
+          <div class="h-2 w-full rounded-full bg-zinc-200 dark:bg-white/5 overflow-hidden flex" id="sentiment-bar">
+            <div id="sentiment-pos" class="h-full bg-emerald-500 transition-all duration-500" style="width: 50%" title="Positive"></div>
+            <div id="sentiment-neu" class="h-full bg-zinc-400 dark:bg-zinc-600 transition-all duration-500" style="width: 30%" title="Neutral"></div>
+            <div id="sentiment-neg" class="h-full bg-rose-500 transition-all duration-500" style="width: 20%" title="Critical"></div>
+          </div>
+          <div class="flex justify-between items-center text-[10px] font-mono text-zinc-500 mt-1.5 px-0.5">
+            <span id="sentiment-pos-val" class="text-emerald-600 dark:text-emerald-400">0% Constructive</span>
+            <span id="sentiment-neu-val">0% Neutral</span>
+            <span id="sentiment-neg-val" class="text-rose-600 dark:text-rose-400">0% Critical</span>
+          </div>
+        </div>
+
+        <!-- Keyword Cloud Section -->
+        <div class="pt-3 border-t border-zinc-200/80 dark:border-white/5">
+          <div class="flex items-center justify-between mb-2">
+            <p class="text-[11px] font-mono uppercase tracking-wider text-zinc-500">Top Lexical Keywords</p>
+            <span class="text-[10px] font-mono text-zinc-400 dark:text-zinc-500">Click to filter</span>
+          </div>
+          <div id="keyword-cloud" class="flex flex-wrap gap-1.5 min-h-[36px] items-center">
+            <!-- Dynamic keyword tags -->
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Controls Bar -->
     <section id="controls" class="hidden mt-6 flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-4 border-b border-zinc-200 dark:border-white/10">
       <div class="inline-flex p-1 rounded-xl bg-zinc-100 dark:bg-zinc-900/80 border border-zinc-200 dark:border-white/10 self-start" role="tablist">

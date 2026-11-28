@@ -110,12 +110,36 @@ html.dark .tab.active {
   animation: skeletonPulse 1.4s ease-in-out infinite;
 }
 
+/* Activity Cadence Bar styling */
+.cadence-bar-col {
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.cadence-bar-col:hover {
+  transform: translateY(-2px);
+}
+
+.keyword-pill {
+  transition: all 0.15s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.keyword-pill:hover {
+  transform: translateY(-1px);
+}
+
+.keyword-pill:active {
+  transform: scale(0.96);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .card-enter,
   .bar-fill,
   .skeleton-block,
-  .shimmer-btn::after {
+  .shimmer-btn::after,
+  .cadence-bar-col:hover,
+  .keyword-pill:hover {
     animation: none !important;
     transition: none !important;
+    transform: none !important;
   }
 }

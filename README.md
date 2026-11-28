@@ -7,12 +7,14 @@ A fast, zero-dependency Node.js Reddit user activity puller. Enter any Reddit us
 - **Parallel Extraction:** Fetches submissions, comments, and user karma metadata concurrently via Arctic Shift (`arctic-shift.photon-reddit.com`), with automatic fallback to PullPush (`api.pullpush.io`).
 - **Resilient Networking:** Built-in retry with exponential backoff on rate limits (`429`) and transient errors, in-flight request deduplication, 60-second in-memory TTL cache, and partial-success handling.
 - **Engineering-Centric Web UI:**
-  - Bento analytics grid with total karma, average score, highest-scoring item, and top subreddit distribution bars
-  - Instant client-side search, subreddit filter, NSFW filter, and sorting (Newest, Oldest, Top Score)
-  - Expandable long post/comment bodies and one-click link copying
-  - Recent searches saved in `localStorage` with a one-click **Clear** button
-  - Shareable URL query sync (`?u=<username>`) and `/` keyboard shortcut to focus search
-  - Export filtered results to **JSON**, **CSV**, or **Markdown**
+  - **Activity Cadence Heatmap:** Visual 24-hour UTC and 7-day Day-of-Week distribution charts with peak period detection and hover inspect
+  - **Tone & Sentiment Pulse:** Lightweight lexical + score ratio heuristic scoring (Constructive, Neutral, Critical percentages and tone classification)
+  - **Top Lexical Keywords:** Frequency-ranked keyword cloud with one-click instant filter activation
+  - **Theme System:** Dark-mode first (`#09090b`) with light mode toggle (`#f9fafb`), zero-FOUC script, and `localStorage` persistence
+  - **Bento Analytics Grid:** Total karma, average score, highest-scoring item, and top subreddit animated distribution bars
+  - **Filtering & Search:** Real-time text search, subreddit dropdown filter, NSFW toggle (`Include` / `Hide` / `Only`), and 3-way sorting
+  - **Productivity:** Expandable long post/comment bodies, one-click link copying, back-to-top floating pill, and recent search history with **Clear** button
+  - **Exporting:** Download filtered results as **JSON**, **CSV**, or **Markdown**
 - **CLI Support:** Pull and export directly from the terminal.
 - **Zero Dependencies:** Uses native Node.js `fetch`, `node:http`, and `node:fs/promises`.
 
