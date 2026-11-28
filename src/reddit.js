@@ -167,6 +167,21 @@ async function fetchWithFallback(type, username, opts) {
   }
 }
 
+async function fetchUserProfile(username) {
+  const params = new URLSearchParams({ author: username });
+  const json = await fetchWithRetry(`${ARCTIC_SHIFT_BASE}/users/search?${params}`, 1);
+  const row = Array.isArray(json?.data) ? json.data[0] : null;
+  if (!row?._meta) return null;
+  return {
+    author: row.author || username,
+    total_karma: row._meta.total_karma ?? null,
+    post_karma: row._meta.post_karma ?? null,
+    comment_karma: row._meta.comment_karma ?? null,
+    num_posts: row._meta.num_posts ?? null,
+    num_comments: row._meta.num_comments ?? null,
+  };
+}
+
 /**
  * Pull posts and/or comments for a Reddit username in parallel.
  */
@@ -225,9 +240,14 @@ export async function pullUser(rawUsername, options = {}) {
       );
     }
 
-    const settled = await Promise.allSettled(tasks);
+    const profilePromise = fetchUserProfile(username).catch(() => null);
+    const [settled, profile] = await Promise.all([
+      Promise.allSettled(tasks),
+      profilePromise,
+    ]);
     const out = {
       username,
+      profile,
       posts: [],
       comments: [],
       sources: {},

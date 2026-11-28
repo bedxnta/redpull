@@ -5,6 +5,9 @@ const pullBtn = document.getElementById('pull-btn');
 const pullBtnLabel = document.getElementById('pull-btn-label');
 const inputError = document.getElementById('input-error');
 
+const recentRow = document.getElementById('recent-row');
+const recentList = document.getElementById('recent-list');
+const clearRecentBtn = document.getElementById('clear-recent-btn');
 const statusBar = document.getElementById('status-bar');
 const metricsGrid = document.getElementById('metrics-grid');
 const controls = document.getElementById('controls');
@@ -12,11 +15,16 @@ const resultsEl = document.getElementById('results');
 
 const filterInput = document.getElementById('filter-input');
 const subredditSelect = document.getElementById('subreddit-select');
+const nsfwSelect = document.getElementById('nsfw-select');
 const sortSelect = document.getElementById('sort-select');
 const loadMoreWrap = document.getElementById('load-more-wrap');
 const loadMoreBtn = document.getElementById('load-more-btn');
+
 const exportJsonBtn = document.getElementById('export-json');
 const exportCsvBtn = document.getElementById('export-csv');
+const exportMdBtn = document.getElementById('export-md');
+
+const HISTORY_KEY = 'redpull_recent_handles';
 
 const state = {
   username: '',
@@ -24,6 +32,7 @@ const state = {
   comments: [],
   tab: 'all',
   sources: {},
+  expandedIds: new Set(),
 };
 
 function escapeHtml(str) {
@@ -43,6 +52,43 @@ function formatDate(utc) {
     day: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
+  });
+}
+
+function getRecentHandles() {
+  try {
+    const raw = localStorage.getItem(HISTORY_KEY);
+    return Array.isArray(JSON.parse(raw)) ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveRecentHandle(username) {
+  const list = getRecentHandles().filter((u) => u.toLowerCase() !== username.toLowerCase());
+  list.unshift(username);
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 5)));
+  renderRecentHandles();
+}
+
+function renderRecentHandles() {
+  const list = getRecentHandles();
+  if (!list.length) {
+    recentRow.classList.add('hidden');
+    return;
+  }
+  recentRow.classList.remove('hidden');
+  recentList.innerHTML = list.map((u) => `
+    <button type="button" data-recent="${escapeHtml(u)}" class="recent-btn px-2 py-0.5 rounded-md bg-white/5 hover:bg-white/10 border border-white/5 font-mono text-[11px] text-zinc-300 transition-colors">
+      u/${escapeHtml(u)}
+    </button>
+  `).join('');
+
+  recentList.querySelectorAll('.recent-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      usernameInput.value = btn.dataset.recent;
+      fetchBatch({ append: false });
+    });
   });
 }
 
@@ -96,10 +142,19 @@ function renderBanner(type, message) {
 function renderSkeletons() {
   metricsGrid.classList.remove('hidden');
   document.getElementById('metric-user').textContent = 'Loading...';
+  document.getElementById('metric-karma').textContent = 'Fetching profile...';
   document.getElementById('metric-posts').textContent = '—';
   document.getElementById('metric-comments').textContent = '—';
+  document.getElementById('metric-avg-score').textContent = '—';
   document.getElementById('metric-subs').textContent = '—';
   document.getElementById('metric-latency').textContent = '—';
+  document.getElementById('metric-top-title').textContent = 'Calculating activity breakdown...';
+  document.getElementById('metric-top-link').classList.add('hidden');
+  document.getElementById('top-subs-bars').innerHTML = `
+    <div class="h-3 w-full rounded bg-white/5 skeleton-block"></div>
+    <div class="h-3 w-4/5 rounded bg-white/5 skeleton-block"></div>
+    <div class="h-3 w-3/5 rounded bg-white/5 skeleton-block"></div>
+  `;
 
   resultsEl.innerHTML = Array.from({ length: 5 }).map(() => `
     <div class="bg-zinc-900/40 border border-white/10 rounded-xl p-5 space-y-3 skeleton-block">
@@ -115,26 +170,72 @@ function renderSkeletons() {
   `).join('');
 }
 
-function updateMetricsAndSubreddits(elapsedMs, cached) {
+function updateMetricsAndSubreddits(elapsedMs, cached, profile) {
+  const all = [...state.posts, ...state.comments];
   const subs = new Map();
-  for (const item of [...state.posts, ...state.comments]) {
+  let totalScore = 0;
+  let topItem = null;
+
+  for (const item of all) {
     if (item.subreddit) {
       subs.set(item.subreddit, (subs.get(item.subreddit) || 0) + 1);
     }
+    const s = Number(item.score) || 0;
+    totalScore += s;
+    if (!topItem || s > (Number(topItem.score) || 0)) {
+      topItem = item;
+    }
   }
 
+  const avgScore = all.length ? (totalScore / all.length).toFixed(1) : '0';
   document.getElementById('metric-user').textContent = `u/${state.username}`;
+  const karmaEl = document.getElementById('metric-karma');
+  if (profile?.total_karma != null) {
+    karmaEl.textContent = `${Number(profile.total_karma).toLocaleString()} karma`;
+  } else {
+    karmaEl.textContent = 'Public archive profile';
+  }
   document.getElementById('metric-posts').textContent = String(state.posts.length);
   document.getElementById('metric-comments').textContent = String(state.comments.length);
+  document.getElementById('metric-avg-score').textContent = avgScore;
   document.getElementById('metric-subs').textContent = String(subs.size);
   document.getElementById('metric-latency').textContent = cached ? '0ms (cached)' : `${elapsedMs}ms`;
 
-  document.getElementById('count-all').textContent = state.posts.length + state.comments.length;
+  const topTitleEl = document.getElementById('metric-top-title');
+  const topLinkEl = document.getElementById('metric-top-link');
+  if (topItem) {
+    const label = topItem.title || topItem.body?.slice(0, 90) || `r/${topItem.subreddit}`;
+    topTitleEl.textContent = `${topItem.score} pts — ${label}`;
+    topLinkEl.href = topItem.permalink;
+    topLinkEl.classList.remove('hidden');
+  } else {
+    topTitleEl.textContent = 'No public activity found';
+    topLinkEl.classList.add('hidden');
+  }
+
+  const sortedSubs = [...subs.entries()].sort((a, b) => b[1] - a[1]);
+  const topBarsEl = document.getElementById('top-subs-bars');
+  const maxSubCount = sortedSubs[0]?.[1] || 1;
+  topBarsEl.innerHTML = sortedSubs.slice(0, 4).map(([sub, count]) => {
+    const ratio = Math.max(count / maxSubCount, 0.08);
+    return `
+      <div class="space-y-1">
+        <div class="flex items-center justify-between text-[11px] font-mono">
+          <span class="text-zinc-300 truncate">r/${escapeHtml(sub)}</span>
+          <span class="text-zinc-500">${count}</span>
+        </div>
+        <div class="h-1.5 w-full rounded-full bg-white/5 overflow-hidden">
+          <div class="bar-fill h-full rounded-full bg-rose-500/80" style="width: ${Math.round(ratio * 100)}%"></div>
+        </div>
+      </div>
+    `;
+  }).join('') || '<p class="text-xs font-mono text-zinc-500">No subreddit data</p>';
+
+  document.getElementById('count-all').textContent = all.length;
   document.getElementById('count-posts').textContent = state.posts.length;
   document.getElementById('count-comments').textContent = state.comments.length;
 
   const currentSub = subredditSelect.value;
-  const sortedSubs = [...subs.entries()].sort((a, b) => b[1] - a[1]);
   subredditSelect.innerHTML = '<option value="">All subreddits</option>' +
     sortedSubs.map(([sub, count]) => `<option value="${escapeHtml(sub)}">r/${escapeHtml(sub)} (${count})</option>`).join('');
   if (subs.has(currentSub)) {
@@ -150,9 +251,15 @@ function getFilteredItems() {
 
   const q = filterInput.value.trim().toLowerCase();
   const sub = subredditSelect.value;
+  const nsfwMode = nsfwSelect.value;
 
   if (sub) {
     items = items.filter((i) => i.subreddit === sub);
+  }
+  if (nsfwMode === 'safe') {
+    items = items.filter((i) => !i.is_nsfw);
+  } else if (nsfwMode === 'nsfw') {
+    items = items.filter((i) => i.is_nsfw);
   }
   if (q) {
     items = items.filter((i) =>
@@ -176,7 +283,7 @@ function render() {
     resultsEl.innerHTML = `
       <div class="bg-zinc-900/40 border border-white/10 rounded-2xl p-8 text-left">
         <p class="font-display text-base font-semibold text-white">No matching activity found</p>
-        <p class="mt-1 text-sm text-zinc-400">Try clearing your search filter, switching tabs, or checking another username.</p>
+        <p class="mt-1 text-sm text-zinc-400">Try clearing your search filter, adjusting NSFW visibility, or checking another username.</p>
       </div>
     `;
     return;
@@ -185,16 +292,19 @@ function render() {
   resultsEl.innerHTML = items.map((item, idx) => {
     const isPost = item.kind === 'post';
     const badgeClass = isPost
-      ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/25'
+      ? 'bg-rose-500/15 text-rose-300 border-rose-500/25'
       : 'bg-zinc-800 text-zinc-300 border-white/10';
-    const bodyText = item.body
-      ? escapeHtml(item.body.slice(0, 600)) + (item.body.length > 600 ? '...' : '')
-      : '';
+    const isLong = (item.body || '').length > 420;
+    const isExpanded = state.expandedIds.has(item.id);
+    const displayBody = isLong && !isExpanded
+      ? `${escapeHtml(item.body.slice(0, 420))}...`
+      : escapeHtml(item.body || '');
 
     return `
       <article class="card-enter bg-zinc-900/50 backdrop-blur-sm border border-white/10 hover:border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] rounded-xl p-4 sm:p-5 transition-colors duration-200" style="--index: ${Math.min(idx, 12)}">
         <div class="flex flex-wrap items-center gap-2 text-xs font-mono text-zinc-400 mb-2">
           <span class="px-2 py-0.5 rounded-md border text-[11px] uppercase tracking-wider ${badgeClass}">${item.kind}</span>
+          ${item.is_nsfw ? '<span class="px-1.5 py-0.5 rounded bg-rose-950/80 border border-rose-500/30 text-rose-300 text-[10px] uppercase">NSFW</span>' : ''}
           <span class="text-zinc-200 font-medium">r/${escapeHtml(item.subreddit)}</span>
           <span class="text-zinc-600">/</span>
           <span>${item.score} pts</span>
@@ -204,27 +314,64 @@ function render() {
         </div>
 
         ${item.title ? `<h3 class="font-display text-base font-semibold text-white leading-snug mb-1.5">${escapeHtml(item.title)}</h3>` : ''}
-        ${bodyText ? `<p class="text-sm text-zinc-300 leading-relaxed whitespace-pre-wrap break-words max-w-[75ch]">${bodyText}</p>` : ''}
+        ${displayBody ? `<p class="text-sm text-zinc-300 leading-relaxed whitespace-pre-wrap break-words max-w-[75ch]">${displayBody}</p>` : ''}
+        ${isLong ? `
+          <button type="button" data-expand="${escapeHtml(item.id)}" class="expand-btn mt-1.5 font-mono text-[11px] text-rose-400 hover:text-rose-300 transition-colors">
+            ${isExpanded ? 'Show less' : 'Show full text'}
+          </button>
+        ` : ''}
 
-        <div class="mt-3 pt-3 border-t border-white/5 flex items-center gap-4 text-xs font-mono">
-          <a href="${escapeHtml(item.permalink)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-emerald-400 hover:text-emerald-300 transition-colors">
-            Open on Reddit
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M9 7h8v8" />
-            </svg>
-          </a>
-          ${isPost && item.url && !item.url.includes('reddit.com') ? `
-            <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-zinc-400 hover:text-zinc-200 transition-colors">
-              External link
+        <div class="mt-3 pt-3 border-t border-white/5 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+          <div class="flex items-center gap-4">
+            <a href="${escapeHtml(item.permalink)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-rose-400 hover:text-rose-300 transition-colors">
+              Open on Reddit
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M9 7h8v8" />
               </svg>
             </a>
-          ` : ''}
+            ${isPost && item.url && !item.url.includes('reddit.com') ? `
+              <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-zinc-400 hover:text-zinc-200 transition-colors">
+                External link
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M9 7h8v8" />
+                </svg>
+              </a>
+            ` : ''}
+          </div>
+
+          <button type="button" data-copy-link="${escapeHtml(item.permalink)}" class="copy-btn inline-flex items-center gap-1.5 text-zinc-400 hover:text-white transition-colors">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <rect x="9" y="9" width="11" height="11" rx="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+            <span>Copy link</span>
+          </button>
         </div>
       </article>
     `;
   }).join('');
+
+  resultsEl.querySelectorAll('.expand-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.expand;
+      if (state.expandedIds.has(id)) state.expandedIds.delete(id);
+      else state.expandedIds.add(id);
+      render();
+    });
+  });
+
+  resultsEl.querySelectorAll('.copy-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copyLink);
+        const span = btn.querySelector('span');
+        span.textContent = 'Copied';
+        setTimeout(() => { span.textContent = 'Copy link'; }, 1400);
+      } catch {
+        // clipboard unavailable
+      }
+    });
+  });
 }
 
 async function fetchBatch({ append = false } = {}) {
@@ -252,6 +399,7 @@ async function fetchBatch({ append = false } = {}) {
   renderBanner('clear');
 
   if (!append) {
+    state.expandedIds.clear();
     renderSkeletons();
   }
 
@@ -269,6 +417,10 @@ async function fetchBatch({ append = false } = {}) {
       state.username = data.username;
       state.posts = data.posts;
       state.comments = data.comments;
+      saveRecentHandle(data.username);
+      const nextUrl = new URL(window.location.href);
+      nextUrl.searchParams.set('u', data.username);
+      window.history.replaceState({}, '', nextUrl);
     }
     state.sources = data.sources;
 
@@ -279,7 +431,7 @@ async function fetchBatch({ append = false } = {}) {
     metricsGrid.classList.remove('hidden');
     controls.classList.remove('hidden');
     loadMoreWrap.classList.toggle('hidden', data.posts.length === 0 && data.comments.length === 0);
-    updateMetricsAndSubreddits(data.elapsedMs, data.cached);
+    updateMetricsAndSubreddits(data.elapsedMs, data.cached, data.profile);
     render();
   } catch (err) {
     renderBanner('error', err.message);
@@ -327,7 +479,7 @@ document.querySelectorAll('.tab').forEach((btn) => {
   });
 });
 
-[filterInput, subredditSelect, sortSelect].forEach((el) => {
+[filterInput, subredditSelect, nsfwSelect, sortSelect].forEach((el) => {
   el.addEventListener('input', render);
   el.addEventListener('change', render);
 });
@@ -351,7 +503,7 @@ function downloadFile(filename, content, mime) {
 
 exportJsonBtn.addEventListener('click', () => {
   const items = getFilteredItems();
-  downloadFile(`repull-${state.username || 'user'}.json`, JSON.stringify(items, null, 2), 'application/json');
+  downloadFile(`redpull-${state.username || 'user'}.json`, JSON.stringify(items, null, 2), 'application/json');
 });
 
 exportCsvBtn.addEventListener('click', () => {
@@ -362,5 +514,58 @@ exportCsvBtn.addEventListener('click', () => {
     cols.join(','),
     ...items.map((item) => cols.map((c) => csvEscape(item[c])).join(',')),
   ];
-  downloadFile(`repull-${state.username || 'user'}.csv`, lines.join('\n'), 'text/csv');
+  downloadFile(`redpull-${state.username || 'user'}.csv`, lines.join('\n'), 'text/csv');
 });
+
+exportMdBtn.addEventListener('click', () => {
+  const items = getFilteredItems();
+  const md = [
+    `# Reddit Activity for u/${state.username || 'user'}`,
+    '',
+    ...items.map((item) => {
+      const heading = item.title ? `## ${item.title}` : `## Comment in r/${item.subreddit}`;
+      return [
+        heading,
+        `- **Type:** ${item.kind} | **Subreddit:** r/${item.subreddit} | **Score:** ${item.score} | **Date:** ${formatDate(item.created_utc)}`,
+        `- **Link:** ${item.permalink}`,
+        item.body ? `\n${item.body}\n` : '',
+      ].join('\n');
+    }),
+  ].join('\n');
+  downloadFile(`redpull-${state.username || 'user'}.md`, md, 'text/markdown');
+});
+
+// Initialize recent handles + auto-pull if ?u= is present
+renderRecentHandles();
+clearRecentBtn?.addEventListener('click', () => {
+  localStorage.removeItem(HISTORY_KEY);
+  renderRecentHandles();
+});
+const initialUser = new URLSearchParams(window.location.search).get('u');
+if (initialUser) {
+  usernameInput.value = initialUser;
+  fetchBatch({ append: false });
+}
+
+// Back-to-top button driven by IntersectionObserver (no scroll listener)
+const scrollTopBtn = document.getElementById('scroll-top-btn');
+const topSentinel = document.getElementById('top-sentinel');
+if (scrollTopBtn && topSentinel) {
+  const observer = new IntersectionObserver(
+    ([entry]) => {
+      const show = !entry.isIntersecting;
+      scrollTopBtn.classList.toggle('opacity-0', !show);
+      scrollTopBtn.classList.toggle('translate-y-4', !show);
+      scrollTopBtn.classList.toggle('pointer-events-none', !show);
+      scrollTopBtn.classList.toggle('opacity-100', show);
+      scrollTopBtn.classList.toggle('translate-y-0', show);
+    },
+    { threshold: 0 }
+  );
+  observer.observe(topSentinel);
+
+  scrollTopBtn.addEventListener('click', () => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+  });
+}
