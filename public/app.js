@@ -8,6 +8,7 @@ const inputError = document.getElementById('input-error');
 const recentRow = document.getElementById('recent-row');
 const recentList = document.getElementById('recent-list');
 const clearRecentBtn = document.getElementById('clear-recent-btn');
+const themeToggleBtn = document.getElementById('theme-toggle');
 const statusBar = document.getElementById('status-bar');
 const metricsGrid = document.getElementById('metrics-grid');
 const controls = document.getElementById('controls');
@@ -79,7 +80,7 @@ function renderRecentHandles() {
   }
   recentRow.classList.remove('hidden');
   recentList.innerHTML = list.map((u) => `
-    <button type="button" data-recent="${escapeHtml(u)}" class="recent-btn px-2 py-0.5 rounded-md bg-white/5 hover:bg-white/10 border border-white/5 font-mono text-[11px] text-zinc-300 transition-colors">
+    <button type="button" data-recent="${escapeHtml(u)}" class="recent-btn px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-white/5 hover:bg-zinc-200 dark:hover:bg-white/10 border border-zinc-200 dark:border-white/5 font-mono text-[11px] text-zinc-700 dark:text-zinc-300 transition-colors">
       u/${escapeHtml(u)}
     </button>
   `).join('');
@@ -106,15 +107,15 @@ function renderBanner(type, message) {
   statusBar.classList.remove('hidden');
   if (type === 'error') {
     statusBar.innerHTML = `
-      <div class="flex items-start justify-between gap-3 rounded-xl border border-rose-500/30 bg-rose-950/30 px-4 py-3 text-xs text-rose-200">
+      <div class="flex items-start justify-between gap-3 rounded-xl border border-rose-300 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-950/30 px-4 py-3 text-xs text-rose-800 dark:text-rose-200">
         <div class="flex items-center gap-2.5">
-          <svg class="w-4 h-4 text-rose-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <svg class="w-4 h-4 text-rose-500 dark:text-rose-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
             <circle cx="12" cy="12" r="9" />
             <path stroke-linecap="round" d="M12 8v4m0 4h.01" />
           </svg>
           <span>${escapeHtml(message)}</span>
         </div>
-        <button type="button" id="retry-btn" class="font-mono text-[11px] px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-100 shrink-0 transition-colors">
+        <button type="button" id="retry-btn" class="font-mono text-[11px] px-2.5 py-1 rounded-lg bg-rose-600/15 dark:bg-rose-500/20 hover:bg-rose-600/25 dark:hover:bg-rose-500/30 text-rose-800 dark:text-rose-100 shrink-0 transition-colors">
           Retry
         </button>
       </div>
@@ -125,8 +126,8 @@ function renderBanner(type, message) {
 
   if (type === 'warning') {
     statusBar.innerHTML = `
-      <div class="flex items-center gap-2.5 rounded-xl border border-amber-500/30 bg-amber-950/25 px-4 py-2.5 text-xs text-amber-200">
-        <svg class="w-4 h-4 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+      <div class="flex items-center gap-2.5 rounded-xl border border-amber-300 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-950/25 px-4 py-2.5 text-xs text-amber-800 dark:text-amber-200">
+        <svg class="w-4 h-4 text-amber-500 dark:text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
         </svg>
         <span>${escapeHtml(message)}</span>
@@ -157,15 +158,15 @@ function renderSkeletons() {
   `;
 
   resultsEl.innerHTML = Array.from({ length: 5 }).map(() => `
-    <div class="bg-zinc-900/40 border border-white/10 rounded-xl p-5 space-y-3 skeleton-block">
+    <div class="bg-white/90 dark:bg-zinc-900/40 border border-zinc-200 dark:border-white/10 rounded-xl p-5 space-y-3 skeleton-block">
       <div class="flex items-center gap-3">
-        <div class="h-4 w-16 rounded bg-white/10"></div>
-        <div class="h-4 w-24 rounded bg-white/5"></div>
-        <div class="h-4 w-20 rounded bg-white/5"></div>
+        <div class="h-4 w-16 rounded bg-zinc-200 dark:bg-white/10"></div>
+        <div class="h-4 w-24 rounded bg-zinc-100 dark:bg-white/5"></div>
+        <div class="h-4 w-20 rounded bg-zinc-100 dark:bg-white/5"></div>
       </div>
-      <div class="h-5 w-3/4 rounded bg-white/10"></div>
-      <div class="h-4 w-full rounded bg-white/5"></div>
-      <div class="h-4 w-2/3 rounded bg-white/5"></div>
+      <div class="h-5 w-3/4 rounded bg-zinc-200 dark:bg-white/10"></div>
+      <div class="h-4 w-full rounded bg-zinc-100 dark:bg-white/5"></div>
+      <div class="h-4 w-2/3 rounded bg-zinc-100 dark:bg-white/5"></div>
     </div>
   `).join('');
 }
@@ -221,10 +222,10 @@ function updateMetricsAndSubreddits(elapsedMs, cached, profile) {
     return `
       <div class="space-y-1">
         <div class="flex items-center justify-between text-[11px] font-mono">
-          <span class="text-zinc-300 truncate">r/${escapeHtml(sub)}</span>
+          <span class="text-zinc-700 dark:text-zinc-300 truncate">r/${escapeHtml(sub)}</span>
           <span class="text-zinc-500">${count}</span>
         </div>
-        <div class="h-1.5 w-full rounded-full bg-white/5 overflow-hidden">
+        <div class="h-1.5 w-full rounded-full bg-zinc-200 dark:bg-white/5 overflow-hidden">
           <div class="bar-fill h-full rounded-full bg-rose-500/80" style="width: ${Math.round(ratio * 100)}%"></div>
         </div>
       </div>
@@ -281,9 +282,9 @@ function render() {
   const items = getFilteredItems();
   if (!items.length) {
     resultsEl.innerHTML = `
-      <div class="bg-zinc-900/40 border border-white/10 rounded-2xl p-8 text-left">
-        <p class="font-display text-base font-semibold text-white">No matching activity found</p>
-        <p class="mt-1 text-sm text-zinc-400">Try clearing your search filter, adjusting NSFW visibility, or checking another username.</p>
+      <div class="bg-white/90 dark:bg-zinc-900/40 border border-zinc-200 dark:border-white/10 rounded-2xl p-8 text-left">
+        <p class="font-display text-base font-semibold text-zinc-900 dark:text-white">No matching activity found</p>
+        <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">Try clearing your search filter, adjusting NSFW visibility, or checking another username.</p>
       </div>
     `;
     return;
@@ -292,8 +293,8 @@ function render() {
   resultsEl.innerHTML = items.map((item, idx) => {
     const isPost = item.kind === 'post';
     const badgeClass = isPost
-      ? 'bg-rose-500/15 text-rose-300 border-rose-500/25'
-      : 'bg-zinc-800 text-zinc-300 border-white/10';
+      ? 'bg-rose-500/10 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/25'
+      : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-white/10';
     const isLong = (item.body || '').length > 420;
     const isExpanded = state.expandedIds.has(item.id);
     const displayBody = isLong && !isExpanded
@@ -301,36 +302,36 @@ function render() {
       : escapeHtml(item.body || '');
 
     return `
-      <article class="card-enter bg-zinc-900/50 backdrop-blur-sm border border-white/10 hover:border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] rounded-xl p-4 sm:p-5 transition-colors duration-200" style="--index: ${Math.min(idx, 12)}">
-        <div class="flex flex-wrap items-center gap-2 text-xs font-mono text-zinc-400 mb-2">
+      <article class="card-enter bg-white/90 dark:bg-zinc-900/50 backdrop-blur-sm border border-zinc-200 dark:border-white/10 hover:border-zinc-300 dark:hover:border-white/20 shadow-sm dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] rounded-xl p-4 sm:p-5 transition-colors duration-200" style="--index: ${Math.min(idx, 12)}">
+        <div class="flex flex-wrap items-center gap-2 text-xs font-mono text-zinc-500 dark:text-zinc-400 mb-2">
           <span class="px-2 py-0.5 rounded-md border text-[11px] uppercase tracking-wider ${badgeClass}">${item.kind}</span>
-          ${item.is_nsfw ? '<span class="px-1.5 py-0.5 rounded bg-rose-950/80 border border-rose-500/30 text-rose-300 text-[10px] uppercase">NSFW</span>' : ''}
-          <span class="text-zinc-200 font-medium">r/${escapeHtml(item.subreddit)}</span>
-          <span class="text-zinc-600">/</span>
+          ${item.is_nsfw ? '<span class="px-1.5 py-0.5 rounded bg-rose-100 dark:bg-rose-950/80 border border-rose-300 dark:border-rose-500/30 text-rose-700 dark:text-rose-300 text-[10px] uppercase">NSFW</span>' : ''}
+          <span class="text-zinc-800 dark:text-zinc-200 font-medium">r/${escapeHtml(item.subreddit)}</span>
+          <span class="text-zinc-300 dark:text-zinc-600">/</span>
           <span>${item.score} pts</span>
-          ${isPost ? `<span class="text-zinc-600">/</span><span>${item.num_comments} comments</span>` : ''}
-          <span class="text-zinc-600">/</span>
+          ${isPost ? `<span class="text-zinc-300 dark:text-zinc-600">/</span><span>${item.num_comments} comments</span>` : ''}
+          <span class="text-zinc-300 dark:text-zinc-600">/</span>
           <span>${escapeHtml(formatDate(item.created_utc))}</span>
         </div>
 
-        ${item.title ? `<h3 class="font-display text-base font-semibold text-white leading-snug mb-1.5">${escapeHtml(item.title)}</h3>` : ''}
-        ${displayBody ? `<p class="text-sm text-zinc-300 leading-relaxed whitespace-pre-wrap break-words max-w-[75ch]">${displayBody}</p>` : ''}
+        ${item.title ? `<h3 class="font-display text-base font-semibold text-zinc-900 dark:text-white leading-snug mb-1.5">${escapeHtml(item.title)}</h3>` : ''}
+        ${displayBody ? `<p class="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed whitespace-pre-wrap break-words max-w-[75ch]">${displayBody}</p>` : ''}
         ${isLong ? `
-          <button type="button" data-expand="${escapeHtml(item.id)}" class="expand-btn mt-1.5 font-mono text-[11px] text-rose-400 hover:text-rose-300 transition-colors">
+          <button type="button" data-expand="${escapeHtml(item.id)}" class="expand-btn mt-1.5 font-mono text-[11px] text-rose-600 dark:text-rose-400 hover:text-rose-500 dark:hover:text-rose-300 transition-colors">
             ${isExpanded ? 'Show less' : 'Show full text'}
           </button>
         ` : ''}
 
-        <div class="mt-3 pt-3 border-t border-white/5 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+        <div class="mt-3 pt-3 border-t border-zinc-200/80 dark:border-white/5 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
           <div class="flex items-center gap-4">
-            <a href="${escapeHtml(item.permalink)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-rose-400 hover:text-rose-300 transition-colors">
+            <a href="${escapeHtml(item.permalink)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-rose-600 dark:text-rose-400 hover:text-rose-500 dark:hover:text-rose-300 transition-colors">
               Open on Reddit
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M9 7h8v8" />
               </svg>
             </a>
             ${isPost && item.url && !item.url.includes('reddit.com') ? `
-              <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-zinc-400 hover:text-zinc-200 transition-colors">
+              <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 transition-colors">
                 External link
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M9 7h8v8" />
@@ -339,7 +340,7 @@ function render() {
             ` : ''}
           </div>
 
-          <button type="button" data-copy-link="${escapeHtml(item.permalink)}" class="copy-btn inline-flex items-center gap-1.5 text-zinc-400 hover:text-white transition-colors">
+          <button type="button" data-copy-link="${escapeHtml(item.permalink)}" class="copy-btn inline-flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
               <rect x="9" y="9" width="11" height="11" rx="2" />
               <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
@@ -437,9 +438,9 @@ async function fetchBatch({ append = false } = {}) {
     renderBanner('error', err.message);
     if (!append) {
       resultsEl.innerHTML = `
-        <div class="bg-zinc-900/40 border border-white/10 rounded-2xl p-8 text-left">
-          <p class="font-display text-base font-semibold text-white">Unable to load activity</p>
-          <p class="mt-1 text-sm text-zinc-400">${escapeHtml(err.message)}</p>
+        <div class="bg-white/90 dark:bg-zinc-900/40 border border-zinc-200 dark:border-white/10 rounded-2xl p-8 text-left">
+          <p class="font-display text-base font-semibold text-zinc-900 dark:text-white">Unable to load activity</p>
+          <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">${escapeHtml(err.message)}</p>
         </div>
       `;
     }
@@ -467,12 +468,12 @@ document.querySelectorAll('.sample-btn').forEach((btn) => {
 document.querySelectorAll('.tab').forEach((btn) => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.tab').forEach((b) => {
-      b.classList.remove('active', 'text-white');
-      b.classList.add('text-zinc-400');
+      b.classList.remove('active', 'text-zinc-900', 'dark:text-white');
+      b.classList.add('text-zinc-600', 'dark:text-zinc-400');
       b.setAttribute('aria-selected', 'false');
     });
-    btn.classList.add('active', 'text-white');
-    btn.classList.remove('text-zinc-400');
+    btn.classList.add('active', 'text-zinc-900', 'dark:text-white');
+    btn.classList.remove('text-zinc-600', 'dark:text-zinc-400');
     btn.setAttribute('aria-selected', 'true');
     state.tab = btn.dataset.tab;
     render();
@@ -533,6 +534,12 @@ exportMdBtn.addEventListener('click', () => {
     }),
   ].join('\n');
   downloadFile(`redpull-${state.username || 'user'}.md`, md, 'text/markdown');
+});
+
+// Theme toggle (dark default, persisted in localStorage)
+themeToggleBtn?.addEventListener('click', () => {
+  const isDark = document.documentElement.classList.toggle('dark');
+  localStorage.setItem('redpull_theme', isDark ? 'dark' : 'light');
 });
 
 // Initialize recent handles + auto-pull if ?u= is present

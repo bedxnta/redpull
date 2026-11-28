@@ -22,42 +22,67 @@
       },
     };
   </script>
+  <script>
+    (function () {
+      const saved = localStorage.getItem('redpull_theme');
+      if (saved === 'light') {
+        document.documentElement.classList.remove('dark');
+      } else {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
   <link rel="stylesheet" href="/style.css" />
 </head>
-<body class="bg-[#09090b] text-zinc-100 font-sans antialiased min-h-[100dvh] selection:bg-rose-500/20 selection:text-rose-200 overflow-x-hidden">
+<body class="bg-[#f9fafb] dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 font-sans antialiased min-h-[100dvh] selection:bg-rose-500/20 selection:text-rose-700 dark:selection:text-rose-200 overflow-x-hidden transition-colors duration-200">
   <!-- Fixed ambient grid + rose spotlight (never on scrolling container) -->
   <div id="top-sentinel" class="absolute top-0 left-0 h-80 w-px pointer-events-none" aria-hidden="true"></div>
-  <div class="fixed inset-0 pointer-events-none bg-grid-pattern opacity-40" aria-hidden="true"></div>
+  <div class="fixed inset-0 pointer-events-none bg-grid-pattern opacity-60 dark:opacity-40" aria-hidden="true"></div>
   <div class="fixed inset-0 pointer-events-none bg-spotlight" aria-hidden="true"></div>
 
   <!-- Sticky Glass Header -->
-  <header class="sticky top-0 z-30 border-b border-white/10 bg-[#09090b]/80 backdrop-blur-md">
+  <header class="sticky top-0 z-30 border-b border-zinc-200/80 dark:border-white/10 bg-[#f9fafb]/85 dark:bg-[#09090b]/80 backdrop-blur-md">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
       <a href="/" class="flex items-center gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/60 rounded-lg">
-        <span class="w-8 h-8 rounded-lg bg-zinc-900 border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] grid place-items-center text-rose-400 font-mono text-sm font-semibold transition-transform duration-200 group-hover:scale-105">
+        <span class="w-8 h-8 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 shadow-sm dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] grid place-items-center text-rose-600 dark:text-rose-400 font-mono text-sm font-semibold transition-transform duration-200 group-hover:scale-105">
           R/
         </span>
-        <span class="font-display font-bold tracking-tight text-white text-base">Redpull</span>
-        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md bg-white/5 border border-white/10 font-mono text-[11px] text-zinc-400">
+        <span class="font-display font-bold tracking-tight text-zinc-900 dark:text-white text-base">Redpull</span>
+        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-white/5 border border-zinc-200 dark:border-white/10 font-mono text-[11px] text-zinc-600 dark:text-zinc-400">
           v1.1
         </span>
       </a>
 
-      <div class="flex items-center gap-3">
-        <span class="hidden md:inline-flex items-center gap-1.5 font-mono text-xs text-zinc-400">
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <span class="hidden md:inline-flex items-center gap-1.5 font-mono text-xs text-zinc-500 dark:text-zinc-400">
           <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
           Concurrent Archive Engine
         </span>
-        <kbd class="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-md bg-zinc-900 border border-white/10 font-mono text-[11px] text-zinc-400">
+        <kbd class="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
           Press / to search
         </kbd>
+        <button
+          id="theme-toggle"
+          type="button"
+          aria-label="Toggle light or dark mode"
+          title="Toggle theme"
+          class="w-8 h-8 rounded-lg bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-white/10 grid place-items-center text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/60"
+        >
+          <svg id="icon-sun" class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41" />
+          </svg>
+          <svg id="icon-moon" class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+          </svg>
+        </button>
         <a
           href="https://github.com/bedxnta/redpull"
           target="_blank"
           rel="noopener noreferrer"
           aria-label="View Redpull on GitHub"
           title="View on GitHub"
-          class="w-8 h-8 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-white/10 hover:border-white/20 grid place-items-center text-zinc-400 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/60"
+          class="w-8 h-8 rounded-lg bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-white/10 grid place-items-center text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/60"
         >
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
@@ -69,37 +94,37 @@
 
   <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
     <!-- Asymmetric Split Command Header (DESIGN_VARIANCE = 8) -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end pb-10 border-b border-white/10">
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end pb-10 border-b border-zinc-200 dark:border-white/10">
       <div class="lg:col-span-7 space-y-4">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900/80 border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
-          <svg class="w-3.5 h-3.5 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white dark:bg-zinc-900/80 border border-zinc-200 dark:border-white/10 shadow-sm dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+          <svg class="w-3.5 h-3.5 text-rose-500 dark:text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
           </svg>
-          <span class="font-mono text-xs text-zinc-300 tracking-tight">Parallel Post &amp; Comment Extraction</span>
+          <span class="font-mono text-xs text-zinc-700 dark:text-zinc-300 tracking-tight">Parallel Post &amp; Comment Extraction</span>
         </div>
 
-        <h1 class="font-display text-3xl sm:text-5xl font-bold tracking-tighter leading-none text-white">
+        <h1 class="font-display text-3xl sm:text-5xl font-bold tracking-tighter leading-none text-zinc-900 dark:text-white">
           Pull any Reddit user&rsquo;s public footprint in milliseconds.
         </h1>
 
-        <p class="text-sm sm:text-base text-zinc-400 leading-relaxed max-w-[60ch]">
+        <p class="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-[60ch]">
           Query submissions and comments concurrently with automatic archive fallback, instant subreddit analytics, and structured JSON, CSV, or Markdown export.
         </p>
       </div>
 
       <!-- Command Input Panel -->
       <div class="lg:col-span-5">
-        <form id="pull-form" class="bg-zinc-900/50 backdrop-blur-sm border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] rounded-2xl p-4 sm:p-5 space-y-3">
+        <form id="pull-form" class="bg-white/90 dark:bg-zinc-900/50 backdrop-blur-sm border border-zinc-200 dark:border-white/10 shadow-sm dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] rounded-2xl p-4 sm:p-5 space-y-3">
           <div class="flex items-center justify-between">
-            <label for="username-input" class="text-xs font-mono uppercase tracking-wider text-zinc-400">
+            <label for="username-input" class="text-xs font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
               Target Username
             </label>
-            <span class="font-mono text-[11px] text-zinc-500">2&ndash;30 chars</span>
+            <span class="font-mono text-[11px] text-zinc-400 dark:text-zinc-500">2&ndash;30 chars</span>
           </div>
 
           <div class="flex flex-col sm:flex-row gap-2.5">
-            <div class="flex items-center flex-1 bg-zinc-950/90 border border-zinc-800 rounded-xl px-3.5 focus-within:border-rose-500/60 focus-within:ring-2 focus-within:ring-rose-500/20 transition-colors">
-              <span class="font-mono text-sm text-zinc-500 select-none mr-1">u/</span>
+            <div class="flex items-center flex-1 bg-zinc-50 dark:bg-zinc-950/90 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3.5 focus-within:border-rose-500/60 focus-within:ring-2 focus-within:ring-rose-500/20 transition-colors">
+              <span class="font-mono text-sm text-zinc-400 dark:text-zinc-500 select-none mr-1">u/</span>
               <input
                 id="username-input"
                 type="text"
@@ -107,14 +132,14 @@
                 autocomplete="off"
                 spellcheck="false"
                 required
-                class="w-full bg-transparent py-2.5 text-sm font-mono text-white placeholder:text-zinc-600 focus:outline-none"
+                class="w-full bg-transparent py-2.5 text-sm font-mono text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-600 focus:outline-none"
               />
             </div>
 
             <select
               id="limit-select"
               aria-label="Items per batch"
-              class="bg-zinc-950/90 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm font-mono text-zinc-200 focus:outline-none focus:border-rose-500/60 focus:ring-2 focus:ring-rose-500/20"
+              class="bg-zinc-50 dark:bg-zinc-950/90 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 text-sm font-mono text-zinc-800 dark:text-zinc-200 focus:outline-none focus:border-rose-500/60 focus:ring-2 focus:ring-rose-500/20"
             >
               <option value="25">25 / type</option>
               <option value="50">50 / type</option>
@@ -125,10 +150,10 @@
           <div class="flex items-center justify-between gap-3 pt-1">
             <div id="quick-handles" class="flex items-center gap-1.5 flex-wrap">
               <span class="text-[11px] font-mono text-zinc-500">Try:</span>
-              <button type="button" data-sample="spez" class="sample-btn px-2 py-0.5 rounded-md bg-white/5 hover:bg-white/10 border border-white/5 font-mono text-[11px] text-zinc-300 transition-colors">
+              <button type="button" data-sample="spez" class="sample-btn px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-white/5 hover:bg-zinc-200 dark:hover:bg-white/10 border border-zinc-200 dark:border-white/5 font-mono text-[11px] text-zinc-700 dark:text-zinc-300 transition-colors">
                 u/spez
               </button>
-              <button type="button" data-sample="govschwarzenegger" class="sample-btn px-2 py-0.5 rounded-md bg-white/5 hover:bg-white/10 border border-white/5 font-mono text-[11px] text-zinc-300 transition-colors">
+              <button type="button" data-sample="govschwarzenegger" class="sample-btn px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-white/5 hover:bg-zinc-200 dark:hover:bg-white/10 border border-zinc-200 dark:border-white/5 font-mono text-[11px] text-zinc-700 dark:text-zinc-300 transition-colors">
                 u/govschwarzenegger
               </button>
             </div>
@@ -146,7 +171,7 @@
           </div>
 
           <!-- Recent History Strip (populated via localStorage) -->
-          <div id="recent-row" class="hidden pt-2 border-t border-white/5 flex items-center justify-between gap-2">
+          <div id="recent-row" class="hidden pt-2 border-t border-zinc-200 dark:border-white/5 flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 flex-wrap min-w-0">
               <span class="text-[11px] font-mono text-zinc-500">Recent:</span>
               <div id="recent-list" class="flex items-center gap-1.5 flex-wrap"></div>
@@ -154,13 +179,13 @@
             <button
               id="clear-recent-btn"
               type="button"
-              class="shrink-0 font-mono text-[11px] text-zinc-500 hover:text-rose-400 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/60 rounded px-1.5 py-0.5"
+              class="shrink-0 font-mono text-[11px] text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/60 rounded px-1.5 py-0.5"
             >
               Clear
             </button>
           </div>
 
-          <p id="input-error" class="hidden text-xs font-mono text-rose-400 pt-1" role="alert"></p>
+          <p id="input-error" class="hidden text-xs font-mono text-rose-600 dark:text-rose-400 pt-1" role="alert"></p>
         </form>
       </div>
     </section>
@@ -171,14 +196,14 @@
     <!-- Bento Analytics & Summary Grid -->
     <section id="metrics-grid" class="hidden mt-6 grid grid-cols-1 lg:grid-cols-12 gap-4">
       <!-- Left: Account & Top Subreddits Breakdown -->
-      <div class="lg:col-span-5 bg-zinc-900/50 backdrop-blur-sm border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] rounded-2xl p-5 flex flex-col justify-between gap-4">
+      <div class="lg:col-span-5 bg-white/90 dark:bg-zinc-900/50 backdrop-blur-sm border border-zinc-200 dark:border-white/10 shadow-sm dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] rounded-2xl p-5 flex flex-col justify-between gap-4">
         <div class="flex items-start justify-between gap-3">
           <div class="min-w-0">
             <p class="text-xs font-mono uppercase tracking-wider text-zinc-500">Target Profile</p>
-            <p id="metric-user" class="mt-0.5 font-display text-xl font-bold text-white truncate">&mdash;</p>
-            <p id="metric-karma" class="font-mono text-[11px] text-zinc-400 truncate">&mdash;</p>
+            <p id="metric-user" class="mt-0.5 font-display text-xl font-bold text-zinc-900 dark:text-white truncate">&mdash;</p>
+            <p id="metric-karma" class="font-mono text-[11px] text-zinc-500 dark:text-zinc-400 truncate">&mdash;</p>
           </div>
-          <span id="metric-latency" class="px-2.5 py-1 rounded-lg bg-rose-500/10 border border-rose-500/20 font-mono text-xs text-rose-300 shrink-0">
+          <span id="metric-latency" class="px-2.5 py-1 rounded-lg bg-rose-500/10 border border-rose-500/20 font-mono text-xs text-rose-600 dark:text-rose-300 shrink-0">
             &mdash;
           </span>
         </div>
@@ -191,30 +216,30 @@
 
       <!-- Right: 4 Compact Stat Tiles -->
       <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-        <div class="bg-zinc-900/50 backdrop-blur-sm border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] rounded-2xl p-4 flex flex-col justify-between">
+        <div class="bg-white/90 dark:bg-zinc-900/50 backdrop-blur-sm border border-zinc-200 dark:border-white/10 shadow-sm dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] rounded-2xl p-4 flex flex-col justify-between">
           <p class="text-xs font-mono uppercase tracking-wider text-zinc-500">Posts</p>
-          <p id="metric-posts" class="mt-2 font-mono text-2xl font-semibold text-white">0</p>
+          <p id="metric-posts" class="mt-2 font-mono text-2xl font-semibold text-zinc-900 dark:text-white">0</p>
         </div>
-        <div class="bg-zinc-900/50 backdrop-blur-sm border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] rounded-2xl p-4 flex flex-col justify-between">
+        <div class="bg-white/90 dark:bg-zinc-900/50 backdrop-blur-sm border border-zinc-200 dark:border-white/10 shadow-sm dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] rounded-2xl p-4 flex flex-col justify-between">
           <p class="text-xs font-mono uppercase tracking-wider text-zinc-500">Comments</p>
-          <p id="metric-comments" class="mt-2 font-mono text-2xl font-semibold text-white">0</p>
+          <p id="metric-comments" class="mt-2 font-mono text-2xl font-semibold text-zinc-900 dark:text-white">0</p>
         </div>
-        <div class="bg-zinc-900/50 backdrop-blur-sm border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] rounded-2xl p-4 flex flex-col justify-between">
+        <div class="bg-white/90 dark:bg-zinc-900/50 backdrop-blur-sm border border-zinc-200 dark:border-white/10 shadow-sm dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] rounded-2xl p-4 flex flex-col justify-between">
           <p class="text-xs font-mono uppercase tracking-wider text-zinc-500">Avg Score</p>
-          <p id="metric-avg-score" class="mt-2 font-mono text-2xl font-semibold text-white">0</p>
+          <p id="metric-avg-score" class="mt-2 font-mono text-2xl font-semibold text-zinc-900 dark:text-white">0</p>
         </div>
-        <div class="bg-zinc-900/50 backdrop-blur-sm border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] rounded-2xl p-4 flex flex-col justify-between">
+        <div class="bg-white/90 dark:bg-zinc-900/50 backdrop-blur-sm border border-zinc-200 dark:border-white/10 shadow-sm dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] rounded-2xl p-4 flex flex-col justify-between">
           <p class="text-xs font-mono uppercase tracking-wider text-zinc-500">Subreddits</p>
-          <p id="metric-subs" class="mt-2 font-mono text-2xl font-semibold text-white">0</p>
+          <p id="metric-subs" class="mt-2 font-mono text-2xl font-semibold text-zinc-900 dark:text-white">0</p>
         </div>
 
         <!-- Top Highlight Bar -->
-        <div class="col-span-2 sm:col-span-4 bg-zinc-900/50 backdrop-blur-sm border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="col-span-2 sm:col-span-4 bg-white/90 dark:bg-zinc-900/50 backdrop-blur-sm border border-zinc-200 dark:border-white/10 shadow-sm dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div class="min-w-0">
             <p class="text-[11px] font-mono uppercase tracking-wider text-zinc-500">Highest Scoring Item</p>
-            <p id="metric-top-title" class="mt-0.5 text-sm text-zinc-200 truncate">&mdash;</p>
+            <p id="metric-top-title" class="mt-0.5 text-sm text-zinc-800 dark:text-zinc-200 truncate">&mdash;</p>
           </div>
-          <a id="metric-top-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden shrink-0 inline-flex items-center gap-1 font-mono text-xs text-rose-400 hover:text-rose-300 transition-colors">
+          <a id="metric-top-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden shrink-0 inline-flex items-center gap-1 font-mono text-xs text-rose-600 dark:text-rose-400 hover:text-rose-500 dark:hover:text-rose-300 transition-colors">
             Inspect
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M9 7h8v8" />
@@ -225,22 +250,22 @@
     </section>
 
     <!-- Controls Bar -->
-    <section id="controls" class="hidden mt-6 flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-4 border-b border-white/10">
-      <div class="inline-flex p-1 rounded-xl bg-zinc-900/80 border border-white/10 self-start" role="tablist">
+    <section id="controls" class="hidden mt-6 flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-4 border-b border-zinc-200 dark:border-white/10">
+      <div class="inline-flex p-1 rounded-xl bg-zinc-100 dark:bg-zinc-900/80 border border-zinc-200 dark:border-white/10 self-start" role="tablist">
         <button class="tab active px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors" data-tab="all" role="tab" aria-selected="true">
-          All <span id="count-all" class="ml-1 font-mono text-[11px] text-zinc-400">0</span>
+          All <span id="count-all" class="ml-1 font-mono text-[11px] text-zinc-500 dark:text-zinc-400">0</span>
         </button>
-        <button class="tab px-3.5 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-white transition-colors" data-tab="posts" role="tab" aria-selected="false">
+        <button class="tab px-3.5 py-1.5 rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors" data-tab="posts" role="tab" aria-selected="false">
           Posts <span id="count-posts" class="ml-1 font-mono text-[11px] text-zinc-500">0</span>
         </button>
-        <button class="tab px-3.5 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-white transition-colors" data-tab="comments" role="tab" aria-selected="false">
+        <button class="tab px-3.5 py-1.5 rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors" data-tab="comments" role="tab" aria-selected="false">
           Comments <span id="count-comments" class="ml-1 font-mono text-[11px] text-zinc-500">0</span>
         </button>
       </div>
 
       <div class="flex flex-wrap items-center gap-2.5">
         <div class="relative flex-1 sm:flex-initial">
-          <svg class="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <svg class="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
             <circle cx="11" cy="11" r="7" />
             <path stroke-linecap="round" d="m20 20-3.5-3.5" />
           </svg>
@@ -249,34 +274,34 @@
             type="search"
             placeholder="Filter text or subreddit..."
             aria-label="Filter results"
-            class="w-full sm:w-52 bg-zinc-900/70 border border-white/10 rounded-xl pl-8 pr-3 py-2 text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-rose-500/60 focus:ring-2 focus:ring-rose-500/20"
+            class="w-full sm:w-52 bg-white dark:bg-zinc-900/70 border border-zinc-200 dark:border-white/10 rounded-xl pl-8 pr-3 py-2 text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-rose-500/60 focus:ring-2 focus:ring-rose-500/20"
           />
         </div>
 
-        <select id="subreddit-select" aria-label="Filter by subreddit" class="bg-zinc-900/70 border border-white/10 rounded-xl px-3 py-2 text-xs text-zinc-200 focus:outline-none focus:border-rose-500/60">
+        <select id="subreddit-select" aria-label="Filter by subreddit" class="bg-white dark:bg-zinc-900/70 border border-zinc-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs text-zinc-800 dark:text-zinc-200 focus:outline-none focus:border-rose-500/60">
           <option value="">All subreddits</option>
         </select>
 
-        <select id="nsfw-select" aria-label="Filter NSFW content" class="bg-zinc-900/70 border border-white/10 rounded-xl px-3 py-2 text-xs text-zinc-200 focus:outline-none focus:border-rose-500/60">
+        <select id="nsfw-select" aria-label="Filter NSFW content" class="bg-white dark:bg-zinc-900/70 border border-zinc-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs text-zinc-800 dark:text-zinc-200 focus:outline-none focus:border-rose-500/60">
           <option value="all">Include NSFW</option>
           <option value="safe">Hide NSFW</option>
           <option value="nsfw">NSFW only</option>
         </select>
 
-        <select id="sort-select" aria-label="Sort results" class="bg-zinc-900/70 border border-white/10 rounded-xl px-3 py-2 text-xs text-zinc-200 focus:outline-none focus:border-rose-500/60">
+        <select id="sort-select" aria-label="Sort results" class="bg-white dark:bg-zinc-900/70 border border-zinc-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs text-zinc-800 dark:text-zinc-200 focus:outline-none focus:border-rose-500/60">
           <option value="newest">Newest first</option>
           <option value="oldest">Oldest first</option>
           <option value="score">Top score</option>
         </select>
 
         <div class="inline-flex gap-1.5">
-          <button id="export-json" type="button" class="px-3 py-2 rounded-xl bg-zinc-900/80 hover:bg-zinc-800 border border-white/10 font-mono text-xs text-zinc-200 transition-colors active:scale-[0.98]">
+          <button id="export-json" type="button" class="px-3 py-2 rounded-xl bg-white dark:bg-zinc-900/80 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-white/10 font-mono text-xs text-zinc-700 dark:text-zinc-200 transition-colors active:scale-[0.98]">
             JSON
           </button>
-          <button id="export-csv" type="button" class="px-3 py-2 rounded-xl bg-zinc-900/80 hover:bg-zinc-800 border border-white/10 font-mono text-xs text-zinc-200 transition-colors active:scale-[0.98]">
+          <button id="export-csv" type="button" class="px-3 py-2 rounded-xl bg-white dark:bg-zinc-900/80 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-white/10 font-mono text-xs text-zinc-700 dark:text-zinc-200 transition-colors active:scale-[0.98]">
             CSV
           </button>
-          <button id="export-md" type="button" class="px-3 py-2 rounded-xl bg-zinc-900/80 hover:bg-zinc-800 border border-white/10 font-mono text-xs text-zinc-200 transition-colors active:scale-[0.98]">
+          <button id="export-md" type="button" class="px-3 py-2 rounded-xl bg-white dark:bg-zinc-900/80 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-white/10 font-mono text-xs text-zinc-700 dark:text-zinc-200 transition-colors active:scale-[0.98]">
             Markdown
           </button>
         </div>
@@ -285,14 +310,14 @@
 
     <!-- Results Feed (Initial Composed Empty State) -->
     <section id="results" class="mt-6 space-y-3">
-      <div class="bg-zinc-900/40 border border-white/10 rounded-2xl p-8 sm:p-12 text-left max-w-2xl">
-        <div class="w-10 h-10 rounded-xl bg-zinc-900 border border-white/10 grid place-items-center text-rose-400 mb-4">
+      <div class="bg-white/90 dark:bg-zinc-900/40 border border-zinc-200 dark:border-white/10 shadow-sm rounded-2xl p-8 sm:p-12 text-left max-w-2xl">
+        <div class="w-10 h-10 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 grid place-items-center text-rose-500 dark:text-rose-400 mb-4">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h10M4 17h7" />
           </svg>
         </div>
-        <h2 class="font-display text-lg font-bold text-white">Ready to index a user timeline</h2>
-        <p class="mt-1.5 text-sm text-zinc-400 max-w-[52ch]">
+        <h2 class="font-display text-lg font-bold text-zinc-900 dark:text-white">Ready to index a user timeline</h2>
+        <p class="mt-1.5 text-sm text-zinc-600 dark:text-zinc-400 max-w-[52ch]">
           Insert any Reddit handle above to pull their latest submissions and comments in parallel, inspect subreddit distribution, and export filtered slices.
         </p>
       </div>
@@ -303,18 +328,18 @@
       <button
         id="load-more-btn"
         type="button"
-        class="px-6 py-2.5 rounded-xl bg-zinc-900/80 hover:bg-zinc-800 border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] text-xs font-mono text-zinc-200 transition-all active:scale-[0.98] disabled:opacity-50"
+        class="px-6 py-2.5 rounded-xl bg-white dark:bg-zinc-900/80 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-white/10 shadow-sm dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] text-xs font-mono text-zinc-700 dark:text-zinc-200 transition-all active:scale-[0.98] disabled:opacity-50"
       >
         Load Older Batch
       </button>
     </div>
   </main>
 
-  <footer class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-8 border-t border-white/5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-zinc-500">
+  <footer class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-8 border-t border-zinc-200 dark:border-white/5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-zinc-500">
     <p class="font-mono">Redpull &copy; 2026 &mdash; Fast Reddit Archive Puller</p>
     <p class="font-mono">
       Made by
-      <a href="https://bedanta.space" target="_blank" rel="noopener noreferrer" class="text-zinc-300 hover:text-rose-400 underline decoration-white/15 underline-offset-4 transition-colors">bedanta.space</a>
+      <a href="https://bedanta.space" target="_blank" rel="noopener noreferrer" class="text-zinc-700 dark:text-zinc-300 hover:text-rose-600 dark:hover:text-rose-400 underline decoration-zinc-300 dark:decoration-white/15 underline-offset-4 transition-colors">bedanta.space</a>
     </p>
   </footer>
 
@@ -323,9 +348,9 @@
     id="scroll-top-btn"
     type="button"
     aria-label="Scroll back to top"
-    class="fixed bottom-6 right-6 z-40 inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-white/10 hover:border-rose-500/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] backdrop-blur-md text-xs font-mono text-zinc-200 transition-all duration-200 translate-y-4 opacity-0 pointer-events-none active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/60"
+    class="fixed bottom-6 right-6 z-40 inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/90 dark:bg-zinc-900/90 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-white/10 hover:border-rose-500/40 shadow-md dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] backdrop-blur-md text-xs font-mono text-zinc-800 dark:text-zinc-200 transition-all duration-200 translate-y-4 opacity-0 pointer-events-none active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/60"
   >
-    <svg class="w-4 h-4 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+    <svg class="w-4 h-4 text-rose-500 dark:text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
       <path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m-6 6 6-6 6 6" />
     </svg>
     <span>Top</span>
