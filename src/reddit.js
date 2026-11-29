@@ -75,6 +75,13 @@ async function fetchWithRetry(url, retries = 2) {
 }
 
 function normalizePost(p) {
+  const isDeleted = Boolean(
+    p.selftext === '[deleted]' ||
+    p.selftext === '[removed]' ||
+    p.author === '[deleted]' ||
+    p.removed_by_category != null ||
+    p.removal_reason != null
+  );
   return {
     kind: 'post',
     id: p.id,
@@ -90,11 +97,18 @@ function normalizePost(p) {
     num_comments: p.num_comments ?? 0,
     created_utc: p.created_utc,
     is_nsfw: Boolean(p.over_18),
+    is_deleted: isDeleted,
     domain: p.domain || '',
   };
 }
 
 function normalizeComment(c) {
+  const isDeleted = Boolean(
+    c.body === '[deleted]' ||
+    c.body === '[removed]' ||
+    c.author === '[deleted]' ||
+    c.removal_reason != null
+  );
   return {
     kind: 'comment',
     id: c.id,
@@ -110,6 +124,7 @@ function normalizeComment(c) {
     num_comments: 0,
     created_utc: c.created_utc,
     is_nsfw: Boolean(c.over_18),
+    is_deleted: isDeleted,
     link_id: c.link_id || '',
   };
 }

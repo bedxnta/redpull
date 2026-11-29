@@ -601,6 +601,13 @@ function render() {
 
   resultsEl.innerHTML = items.map((item, idx) => {
     const isPost = item.kind === 'post';
+    const isDeleted = Boolean(
+      item.is_deleted ||
+      item.body === '[deleted]' ||
+      item.body === '[removed]' ||
+      item.title === '[deleted]' ||
+      item.author === '[deleted]'
+    );
     const badgeClass = isPost
       ? 'bg-rose-500/10 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/25'
       : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-white/10';
@@ -614,6 +621,7 @@ function render() {
       <article class="card-enter bg-white/90 dark:bg-zinc-900/50 backdrop-blur-sm border border-zinc-200 dark:border-white/10 hover:border-zinc-300 dark:hover:border-white/20 shadow-sm dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] rounded-xl p-4 sm:p-5 transition-colors duration-200" style="--index: ${Math.min(idx, 12)}">
         <div class="flex flex-wrap items-center gap-2 text-xs font-mono text-zinc-500 dark:text-zinc-400 mb-2">
           <span class="px-2 py-0.5 rounded-md border text-[11px] uppercase tracking-wider ${badgeClass}">${item.kind}</span>
+          ${isDeleted ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/80 border border-amber-300 dark:border-amber-500/30 text-amber-800 dark:text-amber-300 text-[10px] uppercase font-semibold">Deleted</span>' : ''}
           ${item.is_nsfw ? '<span class="px-1.5 py-0.5 rounded bg-rose-100 dark:bg-rose-950/80 border border-rose-300 dark:border-rose-500/30 text-rose-700 dark:text-rose-300 text-[10px] uppercase">NSFW</span>' : ''}
           <span class="text-zinc-800 dark:text-zinc-200 font-medium">r/${escapeHtml(item.subreddit)}</span>
           <span class="text-zinc-300 dark:text-zinc-600">/</span>
@@ -838,7 +846,7 @@ exportJsonBtn.addEventListener('click', () => {
 
 exportCsvBtn.addEventListener('click', () => {
   const items = getFilteredItems();
-  const cols = ['kind', 'id', 'subreddit', 'score', 'created_utc', 'title', 'body', 'permalink'];
+  const cols = ['kind', 'id', 'subreddit', 'score', 'created_utc', 'title', 'body', 'permalink', 'is_deleted'];
   const csvEscape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const lines = [
     cols.join(','),
@@ -854,9 +862,10 @@ exportMdBtn.addEventListener('click', () => {
     '',
     ...items.map((item) => {
       const heading = item.title ? `## ${item.title}` : `## Comment in r/${item.subreddit}`;
+      const statusSuffix = item.is_deleted ? ' | **Status:** DELETED' : '';
       return [
         heading,
-        `- **Type:** ${item.kind} | **Subreddit:** r/${item.subreddit} | **Score:** ${item.score} | **Date:** ${formatDate(item.created_utc)}`,
+        `- **Type:** ${item.kind} | **Subreddit:** r/${item.subreddit} | **Score:** ${item.score} | **Date:** ${formatDate(item.created_utc)}${statusSuffix}`,
         `- **Link:** ${item.permalink}`,
         item.body ? `\n${item.body}\n` : '',
       ].join('\n');

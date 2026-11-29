@@ -50,7 +50,8 @@ async function main() {
   if (data.posts.length) {
     console.log('=== POSTS ===');
     for (const p of data.posts) {
-      console.log(`[r/${p.subreddit}] (${p.score} pts, ${p.num_comments} cmts) ${formatDate(p.created_utc)} — ${p.title}`);
+      const del = p.is_deleted ? ' [DELETED]' : '';
+      console.log(`[r/${p.subreddit}]${del} (${p.score} pts, ${p.num_comments} cmts) ${formatDate(p.created_utc)} — ${p.title}`);
       console.log(`  ${p.permalink}`);
     }
     console.log('');
@@ -59,8 +60,9 @@ async function main() {
   if (data.comments.length) {
     console.log('=== COMMENTS ===');
     for (const c of data.comments) {
+      const del = c.is_deleted ? ' [DELETED]' : '';
       const snippet = c.body.replace(/\s+/g, ' ').slice(0, 110);
-      console.log(`[r/${c.subreddit}] (${c.score} pts) ${formatDate(c.created_utc)} — ${snippet}${c.body.length > 110 ? '...' : ''}`);
+      console.log(`[r/${c.subreddit}]${del} (${c.score} pts) ${formatDate(c.created_utc)} — ${snippet}${c.body.length > 110 ? '...' : ''}`);
       console.log(`  ${c.permalink}`);
     }
   }
