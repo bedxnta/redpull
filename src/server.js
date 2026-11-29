@@ -2,7 +2,7 @@ import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { pullUser, normalizeUsername } from './reddit.js';
+import { pullUser, normalizeUsername, clearCache } from './reddit.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.resolve(__dirname, '../public');
@@ -51,6 +51,12 @@ const server = http.createServer(async (req, res) => {
 
   if (req.method === 'GET' && url.pathname === '/api/health') {
     return sendJson(res, 200, { ok: true });
+  }
+
+  if ((req.method === 'POST' || req.method === 'DELETE') && url.pathname === '/api/cache') {
+    const rawUsername = url.searchParams.get('username') || '';
+    const result = clearCache(rawUsername);
+    return sendJson(res, 200, { ok: true, ...result });
   }
 
   if (req.method === 'GET' && url.pathname === '/api/pull') {

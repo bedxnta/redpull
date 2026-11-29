@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import { pullUser } from './reddit.js';
 
 function parseArgs(argv) {
-  const args = { type: 'all', limit: 25, sort: 'desc', json: false, out: null, username: '' };
+  const args = { type: 'all', limit: 25, sort: 'desc', json: false, out: null, username: '', fresh: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--type' || a === '-t') args.type = argv[++i] || 'all';
@@ -11,6 +11,7 @@ function parseArgs(argv) {
     else if (a === '--sort' || a === '-s') args.sort = argv[++i] || 'desc';
     else if (a === '--json' || a === '-j') args.json = true;
     else if (a === '--out' || a === '-o') args.out = argv[++i] || null;
+    else if (a === '--fresh' || a === '-f') args.fresh = true;
     else if (!a.startsWith('-') && !args.username) args.username = a;
   }
   return args;
@@ -32,6 +33,7 @@ async function main() {
     type: args.type,
     limit: args.limit,
     sort: args.sort,
+    useCache: !args.fresh,
   });
 
   if (args.out) {

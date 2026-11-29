@@ -203,9 +203,23 @@
             <p id="metric-user" class="mt-0.5 font-display text-xl font-bold text-zinc-900 dark:text-white truncate">&mdash;</p>
             <p id="metric-karma" class="font-mono text-[11px] text-zinc-500 dark:text-zinc-400 truncate">&mdash;</p>
           </div>
-          <span id="metric-latency" class="px-2.5 py-1 rounded-lg bg-rose-500/10 border border-rose-500/20 font-mono text-xs text-rose-600 dark:text-rose-300 shrink-0">
-            &mdash;
-          </span>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="metric-latency" class="px-2.5 py-1 rounded-lg bg-rose-500/10 border border-rose-500/20 font-mono text-xs text-rose-600 dark:text-rose-300">
+              &mdash;
+            </span>
+            <button
+              id="uncache-btn"
+              type="button"
+              title="Evict cached copy and re-fetch live Reddit data"
+              aria-label="Uncache profile and fetch fresh"
+              class="hidden px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-white/5 dark:hover:bg-white/10 border border-zinc-200 dark:border-white/10 hover:border-rose-500/40 text-xs font-mono text-zinc-600 dark:text-zinc-400 hover:text-rose-600 dark:hover:text-rose-300 transition-colors flex items-center gap-1.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/60"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
+              </svg>
+              <span>Uncache</span>
+            </button>
+          </div>
         </div>
 
         <div class="space-y-2">

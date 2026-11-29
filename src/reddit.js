@@ -13,6 +13,28 @@ const cache = new Map();
 const inFlight = new Map();
 const CACHE_TTL_MS = 60_000;
 
+export function clearCache(username) {
+  if (!username) {
+    const size = cache.size;
+    cache.clear();
+    return { cleared: size };
+  }
+  const clean = normalizeUsername(username).toLowerCase();
+  let count = 0;
+  for (const [key] of cache) {
+    try {
+      const parsed = JSON.parse(key);
+      if (parsed.username === clean) {
+        cache.delete(key);
+        count++;
+      }
+    } catch {
+      // ignore
+    }
+  }
+  return { cleared: count, username: clean };
+}
+
 export function normalizeUsername(input) {
   if (!input || typeof input !== 'string') return '';
   return input.trim().replace(/^\/?u\//i, '').replace(/[^a-zA-Z0-9_-]/g, '');

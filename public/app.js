@@ -11,6 +11,7 @@ const clearRecentBtn = document.getElementById('clear-recent-btn');
 const themeToggleBtn = document.getElementById('theme-toggle');
 const statusBar = document.getElementById('status-bar');
 const metricsGrid = document.getElementById('metrics-grid');
+const uncacheBtn = document.getElementById('uncache-btn');
 const intelligenceGrid = document.getElementById('intelligence-grid');
 const cadencePeakSummary = document.getElementById('cadence-peak-summary');
 const viewHourlyBtn = document.getElementById('view-hourly-btn');
@@ -278,6 +279,12 @@ function updateMetricsAndSubreddits(elapsedMs, cached, profile) {
   document.getElementById('metric-avg-score').textContent = avgScore;
   document.getElementById('metric-subs').textContent = String(subs.size);
   document.getElementById('metric-latency').textContent = cached ? '0ms (cached)' : `${elapsedMs}ms`;
+  if (uncacheBtn) {
+    uncacheBtn.classList.remove('hidden');
+    uncacheBtn.title = cached
+      ? 'Currently showing cached results (0ms). Click to uncache profile and fetch fresh.'
+      : 'Click to evict cache and pull fresh data';
+  }
 
   const topTitleEl = document.getElementById('metric-top-title');
   const topLinkEl = document.getElementById('metric-top-link');
@@ -692,7 +699,7 @@ function render() {
   });
 }
 
-async function fetchBatch({ append = false } = {}) {
+async function fetchBatch({ append = false, forceFresh = false } = {}) {
   const raw = usernameInput.value.trim();
   const clean = raw.replace(/^\/?u\//i, '').replace(/[^a-zA-Z0-9_-]/g, '');
   if (!clean || clean.length < 2 || clean.length > 30) {
@@ -703,6 +710,11 @@ async function fetchBatch({ append = false } = {}) {
 
   const limit = limitSelect.value;
   const params = new URLSearchParams({ username: clean, limit, type: 'all' });
+
+  const isFresh = forceFresh;
+  if (isFresh) {
+    params.set('fresh', '1');
+  }
 
   if (append) {
     const oldestPost = state.posts[state.posts.length - 1]?.created_utc;
@@ -776,6 +788,26 @@ form.addEventListener('submit', (e) => {
 });
 
 loadMoreBtn.addEventListener('click', () => fetchBatch({ append: true }));
+
+uncacheBtn?.addEventListener('click', async () => {
+  if (!state.username) return;
+  uncacheBtn.disabled = true;
+  const originalHtml = uncacheBtn.innerHTML;
+  uncacheBtn.innerHTML = `
+    <svg class="w-3.5 h-3.5 animate-spin text-rose-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="10" stroke-opacity="0.25"></circle>
+      <path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"></path>
+    </svg>
+    <span>Uncaching...</span>
+  `;
+  try {
+    await fetch(`/api/cache?username=${encodeURIComponent(state.username)}`, { method: 'DELETE' }).catch(() => null);
+    await fetchBatch({ append: false, forceFresh: true });
+  } finally {
+    uncacheBtn.disabled = false;
+    uncacheBtn.innerHTML = originalHtml;
+  }
+});
 
 viewHourlyBtn?.addEventListener('click', () => {
   state.cadenceView = 'hourly';
